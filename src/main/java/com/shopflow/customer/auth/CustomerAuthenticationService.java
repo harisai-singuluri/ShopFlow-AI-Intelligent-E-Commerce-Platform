@@ -44,5 +44,4 @@ public class CustomerAuthenticationService {
                 .expiresIn(token.expiresInSeconds())
                 .build();
     }
-    }
 }
