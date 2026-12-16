@@ -597,8 +597,14 @@ Phase 11: AI Extension & Intelligence Layer
 
 ### Core Business APIs
 ```http
-POST   /api/v1/auth/register            # Register new customer
-POST   /api/v1/auth/login               # Authenticate & retrieve JWT
+POST   /api/v1/customers/register       # Public customer registration
+POST   /api/v1/auth/login               # Authenticate & retrieve a short-lived JWT
+GET    /api/v1/customers/{customerId}   # Owner only (Authorization: Bearer <token>)
+PUT    /api/v1/customers/{customerId}   # Owner only
+POST   /api/v1/customers/{customerId}/addresses # Owner only
+GET    /api/v1/customers/{customerId}/addresses # Owner only
+PUT    /api/v1/customers/{customerId}/addresses/{addressId} # Owner only
+DELETE /api/v1/customers/{customerId}/addresses/{addressId} # Owner only
 GET    /api/v1/products                 # Paginated catalog search & filter
 GET    /api/v1/products/{id}            # Get product details by UUID
 POST   /api/v1/cart/items               # Add item to shopping cart
@@ -606,6 +612,8 @@ POST   /api/v1/orders                   # Create order (Idempotency-Key header)
 GET    /api/v1/orders/{id}              # Get order status & tracking info
 POST   /api/v1/payments/webhook         # Process payment provider webhook
 ```
+
+Customer registration and login are public. Customer profile and address operations require a valid Bearer token and are restricted to the customer UUID in the token subject. Product endpoints remain public. Account status cannot be changed through the customer self-service profile endpoint.
 
 ### Phase 11 AI & RAG APIs
 ```http
@@ -672,6 +680,14 @@ SPRING_AI_OPENAI_API_KEY=your_openai_api_key_here
 SPRING_AI_OPENAI_CHAT_MODEL=gpt-4o-mini
 SPRING_AI_OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 ```
+
+The API requires a Base64-encoded JWT signing key containing at least 32 random bytes. Generate it in the shell before starting the application or Docker Compose; keep it private and do not commit it:
+```bash
+export JWT_SECRET="$(openssl rand -base64 32)"
+export JWT_ACCESS_TOKEN_TTL=PT15M
+docker compose up --build
+```
+For local Maven runs, export the same variables before `./mvnw spring-boot:run`. The login response contains `accessToken`, `tokenType` (`Bearer`), and `expiresIn` seconds.
 
 ### 2. Launch Database with pgvector via Docker Compose
 ```bash

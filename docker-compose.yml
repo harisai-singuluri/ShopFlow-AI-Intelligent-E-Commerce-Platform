@@ -28,6 +28,8 @@ services:
       DB_NAME: ${DB_NAME:-shopflow}
       DB_USERNAME: ${DB_USERNAME:-shopflow_user}
       DB_PASSWORD: ${DB_PASSWORD:-shopflow_password}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a Base64-encoded key of at least 32 bytes}
+      JWT_ACCESS_TOKEN_TTL: ${JWT_ACCESS_TOKEN_TTL:-PT15M}
     depends_on:
       postgres:
         condition: service_healthy
