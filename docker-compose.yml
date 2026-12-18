@@ -3,18 +3,34 @@ services:
     image: postgres:15-alpine
     container_name: shopflow-postgres
     environment:
-      POSTGRES_DB: shopflow
-      POSTGRES_USER: shopflow_user
-      POSTGRES_PASSWORD: shopflow_password
+      POSTGRES_DB: ${DB_NAME:-shopflow}
+      POSTGRES_USER: ${DB_USERNAME:-shopflow_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shopflow_password}
     ports:
       - "55432:5432"
     volumes:
       - shopflow_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shopflow_user -d shopflow"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-shopflow_user} -d $${POSTGRES_DB:-shopflow}"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopflow-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_NAME: ${DB_NAME:-shopflow}
+      DB_USERNAME: ${DB_USERNAME:-shopflow_user}
+      DB_PASSWORD: ${DB_PASSWORD:-shopflow_password}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   shopflow_pgdata:
