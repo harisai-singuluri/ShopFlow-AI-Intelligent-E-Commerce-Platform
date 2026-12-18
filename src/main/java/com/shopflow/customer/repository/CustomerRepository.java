@@ -1,0 +1,13 @@
+package com.shopflow.customer.repository;
+
+import com.shopflow.customer.model.Customer;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CustomerRepository extends JpaRepository<Customer, UUID> {
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    Optional<Customer> findByEmailIgnoreCase(String email);
+}
