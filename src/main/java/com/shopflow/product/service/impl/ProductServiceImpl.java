@@ -1,81 +1,107 @@
 package com.shopflow.product.service.impl;
 
-import com.shopflow.common.exception.ResourceNotFoundException;
 import com.shopflow.common.exception.ProductAlreadyExistsException;
+import com.shopflow.common.exception.ResourceNotFoundException;
 import com.shopflow.product.dto.ProductRequest;
+import com.shopflow.product.dto.ProductResponse;
 import com.shopflow.product.model.Product;
 import com.shopflow.product.repository.ProductRepository;
 import com.shopflow.product.service.ProductService;
-import lombok.RequiredArgsConstructor;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
 @Service
-@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
 
+    public ProductServiceImpl(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
+
     @Override
     @Transactional
-    public Product createProduct(ProductRequest request) {
-        productRepository.findBySku(request.getSku()).ifPresent(existing -> {
-            throw new ProductAlreadyExistsException("Product with SKU '" + request.getSku() + "' already exists");
-        });
+    public ProductResponse createProduct(ProductRequest request) {
+        String normalizedSku = normalizeSku(request.getSku());
+        if (productRepository.existsBySku(normalizedSku)) {
+            throw new ProductAlreadyExistsException("Product already exists with SKU: " + normalizedSku);
+        }
 
         Product product = Product.builder()
-                .name(request.getName())
-                .description(request.getDescription())
+                .sku(normalizedSku)
+                .name(request.getName().trim())
+                .description(request.getDescription() != null ? request.getDescription().trim() : null)
                 .price(request.getPrice())
-                .sku(request.getSku())
                 .availableQuantity(request.getAvailableQuantity())
                 .build();
 
-        return productRepository.save(product);
+        Product saved = productRepository.save(product);
+        return toResponse(saved);
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Product getProductById(UUID id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+    public ProductResponse getProductById(UUID id) {
+        Product product = findProductOrThrow(id);
+        return toResponse(product);
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Page<Product> getAllProducts(Pageable pageable) {
-        return productRepository.findAll(pageable);
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable).map(this::toResponse);
     }
 
     @Override
     @Transactional
-    public Product updateProduct(UUID id, ProductRequest request) {
-        Product product = getProductById(id);
+    public ProductResponse updateProduct(UUID id, ProductRequest request) {
+        Product existing = findProductOrThrow(id);
+        String normalizedSku = normalizeSku(request.getSku());
 
-        productRepository.findBySku(request.getSku())
-                .filter(existing -> !existing.getId().equals(id))
-                .ifPresent(existing -> {
-                    throw new ProductAlreadyExistsException(
-                            "Product with SKU '" + request.getSku() + "' already exists");
+        productRepository.findBySku(normalizedSku)
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new ProductAlreadyExistsException("Product already exists with SKU: " + normalizedSku);
                 });
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setSku(request.getSku());
-        product.setAvailableQuantity(request.getAvailableQuantity());
+        existing.setSku(normalizedSku);
+        existing.setName(request.getName().trim());
+        existing.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
+        existing.setPrice(request.getPrice());
+        existing.setAvailableQuantity(request.getAvailableQuantity());
 
-        return productRepository.save(product);
+        Product updated = productRepository.saveAndFlush(existing);
+        return toResponse(updated);
     }
 
     @Override
     @Transactional
     public void deleteProduct(UUID id) {
-        Product product = getProductById(id);
-        productRepository.delete(product);
+        Product existing = findProductOrThrow(id);
+        productRepository.delete(existing);
+    }
+
+    private Product findProductOrThrow(UUID id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+    }
+
+    private String normalizeSku(String sku) {
+        return sku.trim().toUpperCase();
+    }
+
+    private ProductResponse toResponse(Product product) {
+        return ProductResponse.builder()
+                .id(product.getId())
+                .sku(product.getSku())
+                .name(product.getName())
+                .description(product.getDescription())
+                .price(product.getPrice())
+                .availableQuantity(product.getAvailableQuantity())
+                .createdAt(product.getCreatedAt())
+                .updatedAt(product.getUpdatedAt())
+                .build();
     }
 }
