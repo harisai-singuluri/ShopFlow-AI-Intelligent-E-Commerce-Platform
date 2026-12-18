@@ -1,36 +1,55 @@
 package com.shopflow.common.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Generic API response wrapper used across the application.
- *
- * <p>Professional teams often wrap responses to provide a stable contract
- * and to include meta‑information (e.g., pagination, timestamps) later.
- * For now we keep it simple: a data field and an optional error field.</p>
- */
-@Data
+@Getter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> {
+
+    private boolean success;
+    private String message;
     private T data;
-    private ErrorInfo error;
+    private ErrorDetails error;
 
-    public static <T> ApiResponse<T> success(T data) {
-        return new ApiResponse<>(data, null);
+    @Builder.Default
+    private Instant timestamp = Instant.now();
+
+    public static <T> ApiResponse<T> success(String message, T data) {
+        return ApiResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(data)
+                .timestamp(Instant.now())
+                .build();
     }
 
-    public static <T> ApiResponse<T> error(String code, String message) {
-        return new ApiResponse<>(null, new ErrorInfo(code, message));
+    public static <T> ApiResponse<T> error(String message, String code, Object details) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .error(ErrorDetails.builder()
+                        .code(code)
+                        .details(details)
+                        .build())
+                .timestamp(Instant.now())
+                .build();
     }
 
-    @Data
-    @AllArgsConstructor
+    @Getter
+    @Builder
     @NoArgsConstructor
-    public static class ErrorInfo {
+    @AllArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public static class ErrorDetails {
         private String code;
-        private String message;
+        private Object details;
     }
 }
