@@ -2,8 +2,11 @@ package com.shopflow.common.exception;
 
 import com.shopflow.common.dto.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -19,47 +22,51 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleResourceNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.error("RESOURCE_NOT_FOUND", ex.getMessage()));
+                .body(ApiResponse.error(ex.getMessage(), "RESOURCE_NOT_FOUND", null));
     }
 
     @ExceptionHandler(ProductAlreadyExistsException.class)
     public ResponseEntity<ApiResponse<Void>> handleProductAlreadyExists(ProductAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("PRODUCT_ALREADY_EXISTS", ex.getMessage()));
+                .body(ApiResponse.error(ex.getMessage(), "PRODUCT_ALREADY_EXISTS", null));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
-        String message = ex.getBindingResult().getFieldErrors().stream()
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(fieldError ->
+                fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage()));
+
+        String message = fieldErrors.values().stream()
                 .findFirst()
-                .map(fieldError -> fieldError.getDefaultMessage())
                 .orElse("Validation failed");
 
         return ResponseEntity.badRequest()
-                .body(ApiResponse.error("VALIDATION_ERROR", message));
+                .body(ApiResponse.error(message, "VALIDATION_ERROR", fieldErrors));
     }
 
     @ExceptionHandler({
             IllegalArgumentException.class,
             ConstraintViolationException.class,
             HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class
+            MethodArgumentTypeMismatchException.class,
+            PropertyReferenceException.class
     })
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception ex) {
         return ResponseEntity.badRequest()
-                .body(ApiResponse.error("BAD_REQUEST", "The request is invalid"));
+                .body(ApiResponse.error("The request is invalid", "BAD_REQUEST", null));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleDataConflict(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("DATA_CONFLICT", "The request conflicts with existing data"));
+                .body(ApiResponse.error("The request conflicts with existing data", "DATA_CONFLICT", null));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnexpectedError(Exception ex) {
         log.error("Unhandled application error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("INTERNAL_SERVER_ERROR", "Something went wrong on the server"));
+                .body(ApiResponse.error("Something went wrong on the server", "INTERNAL_SERVER_ERROR", null));
     }
 }
