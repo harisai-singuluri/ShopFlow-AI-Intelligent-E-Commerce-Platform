@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
@@ -25,7 +24,7 @@ class RestAccessDeniedHandlerTest {
         handler.handle(request, response, new AccessDeniedException("denied"));
 
         assertEquals(403, response.getStatus());
-        assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
+        assertEquals("application/json;charset=UTF-8", response.getContentType());
         assertEquals("UTF-8", response.getCharacterEncoding());
 
         JsonNode body = objectMapper.readTree(response.getContentAsString());
