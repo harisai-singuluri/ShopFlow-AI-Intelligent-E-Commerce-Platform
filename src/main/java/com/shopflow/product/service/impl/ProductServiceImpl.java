@@ -7,6 +7,7 @@ import com.shopflow.product.dto.ProductResponse;
 import com.shopflow.product.model.Product;
 import com.shopflow.product.repository.ProductRepository;
 import com.shopflow.product.service.ProductService;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -89,7 +90,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private String normalizeSku(String sku) {
-        return sku.trim().toUpperCase();
+        return sku.trim().toUpperCase(Locale.ROOT);
     }
 
     private ProductResponse toResponse(Product product) {
