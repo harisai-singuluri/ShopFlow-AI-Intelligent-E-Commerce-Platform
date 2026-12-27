@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Clock,
   MapPin,
+  Package,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -168,25 +169,31 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Actions Strip */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
+          {
+            href: ROUTES.shop,
+            title: "Browse storefront",
+            description: "Explore live catalog and stock",
+            icon: Package,
+          },
+          {
+            href: ROUTES.products,
+            title: "Manage products",
+            description: "Add, price, or restock items",
+            icon: Plus,
+          },
           {
             href: ROUTES.profile,
             title: "Update profile details",
-            description: "Edit your name or contact phone number",
+            description: "Edit your name or phone number",
             icon: UserCheck,
           },
           {
             href: ROUTES.addresses,
-            title: "Manage delivery addresses",
-            description: "Add, edit, or choose your default location",
+            title: "Delivery addresses",
+            description: "Pick your default location",
             icon: MapPin,
-          },
-          {
-            href: ROUTES.security,
-            title: "Review active session",
-            description: "Check expiry time or sign out safely",
-            icon: ShieldCheck,
           },
         ].map(({ href, title, description, icon: Icon }) => (
           <Link

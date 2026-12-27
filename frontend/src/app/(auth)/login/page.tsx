@@ -207,6 +207,16 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
+
+      <div className="mt-4 border-t border-slate-100 pt-4 text-center">
+        <Link
+          href={ROUTES.shop}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition hover:text-indigo-600"
+        >
+          Browse product catalog without signing in
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </div>
   );
 }

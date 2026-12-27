@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Clock,
+  ExternalLink,
   LayoutDashboard,
   LogOut,
   MapPin,
+  Package,
   ShieldCheck,
   ShoppingBag,
+  Store,
   UserRound,
   X,
 } from "lucide-react";
@@ -28,6 +31,12 @@ const NAV_ITEMS = [
     label: "Overview",
     icon: LayoutDashboard,
     exact: true,
+  },
+  {
+    href: ROUTES.products,
+    label: "Product Catalog",
+    icon: Package,
+    exact: false,
   },
   {
     href: ROUTES.profile,
@@ -131,7 +140,22 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
           </nav>
         </div>
 
-        {/* Honest Out-of-Scope Backend Modules */}
+        <div>
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            Storefront
+          </p>
+          <Link
+            href={ROUTES.shop}
+            onClick={onCloseMobile}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/6 hover:text-white"
+          >
+            <Store className="h-4.5 w-4.5 text-indigo-400" />
+            <span>Browse Store</span>
+            <ExternalLink className="ml-auto h-3.5 w-3.5 text-slate-500" />
+          </Link>
+        </div>
+
+        {/* Planned future sections */}
         <div>
           <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
             Coming Soon

@@ -11,6 +11,7 @@ import { getInitials } from "@/lib/utils";
 
 const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   [ROUTES.dashboard]: { title: "Overview", section: "Account" },
+  [ROUTES.products]: { title: "Product Catalog", section: "Inventory" },
   [ROUTES.profile]: { title: "Customer Profile", section: "Account Settings" },
   [ROUTES.addresses]: { title: "Address Book", section: "Shipping & Billing" },
   [ROUTES.security]: { title: "Security & Sessions", section: "Account Security" },
