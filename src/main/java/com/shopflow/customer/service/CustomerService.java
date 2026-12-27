@@ -1,4 +1,4 @@
-package com.shopflow.customer;
+package com.shopflow.customer.service;
 
 import com.shopflow.customer.dto.AddressRequest;
 import com.shopflow.customer.dto.AddressResponse;

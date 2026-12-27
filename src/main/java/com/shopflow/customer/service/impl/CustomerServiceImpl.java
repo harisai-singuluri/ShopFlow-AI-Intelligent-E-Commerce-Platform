@@ -1,4 +1,4 @@
-package com.shopflow.customer.impl;
+package com.shopflow.customer.service.impl;
 
 import com.shopflow.common.exception.CustomerAlreadyExistsException;
 import com.shopflow.common.exception.ResourceNotFoundException;
@@ -13,10 +13,11 @@ import com.shopflow.customer.model.AddressType;
 import com.shopflow.customer.model.Customer;
 import com.shopflow.customer.repository.AddressRepository;
 import com.shopflow.customer.repository.CustomerRepository;
-import com.shopflow.customer.CustomerService;
+import com.shopflow.customer.service.CustomerService;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class CustomerServiceImpl implements CustomerService {
+
+    private static final String DUPLICATE_ACCOUNT_MESSAGE = "An account with these details already exists";
 
     private final CustomerRepository customerRepository;
     private final AddressRepository addressRepository;
@@ -43,7 +46,7 @@ public class CustomerServiceImpl implements CustomerService {
     public CustomerResponse registerCustomer(CustomerRegistrationRequest request) {
         String normalizedEmail = normalizeEmail(request.getEmail());
         if (customerRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new CustomerAlreadyExistsException("Customer already exists");
+            throw new CustomerAlreadyExistsException(DUPLICATE_ACCOUNT_MESSAGE);
         }
 
         Customer customer = Customer.builder()
@@ -55,8 +58,16 @@ public class CustomerServiceImpl implements CustomerService {
                 .status(AccountStatus.ACTIVE)
                 .build();
 
-        Customer saved = customerRepository.save(customer);
-        return toCustomerResponse(saved);
+        Customer saved;
+        try {
+            saved = customerRepository.saveAndFlush(customer);
+        } catch (DataIntegrityViolationException ex) {
+            if (isEmailUniqueViolation(ex)) {
+                throw new CustomerAlreadyExistsException(DUPLICATE_ACCOUNT_MESSAGE);
+            }
+            throw ex;
+        }
+        return toCustomerResponse(saved, List.of());
     }
 
     @Override
@@ -89,7 +100,7 @@ public class CustomerServiceImpl implements CustomerService {
             makeDefault = true;
         }
         if (makeDefault) {
-            clearExistingDefault(existingAddresses);
+            clearExistingDefault(existingAddresses, null);
         }
 
         Address address = Address.builder()
@@ -116,6 +127,10 @@ public class CustomerServiceImpl implements CustomerService {
                 .toList();
     }
 
+    /**
+     * Replaces address fields using PUT semantics. {@code streetLine2} is cleared when null/blank.
+     * {@code addressType} and {@code isDefault} remain unchanged when omitted ({@code null}).
+     */
     @Override
     @Transactional
     public AddressResponse updateAddress(UUID customerId, UUID addressId, AddressRequest request) {
@@ -123,7 +138,7 @@ public class CustomerServiceImpl implements CustomerService {
         Address address = findAddressForCustomerOrThrow(addressId, customerId);
 
         if (Boolean.TRUE.equals(request.getIsDefault())) {
-            clearExistingDefault(addressRepository.findByCustomerId(customerId));
+            clearExistingDefault(addressRepository.findByCustomerId(customerId), address.getId());
             address.setIsDefault(true);
         } else if (Boolean.FALSE.equals(request.getIsDefault())) {
             address.setIsDefault(false);
@@ -151,13 +166,31 @@ public class CustomerServiceImpl implements CustomerService {
         addressRepository.delete(address);
     }
 
-    private void clearExistingDefault(List<Address> addresses) {
+    private void clearExistingDefault(List<Address> addresses, UUID keepDefaultId) {
+        boolean changed = false;
         for (Address addr : addresses) {
-            if (Boolean.TRUE.equals(addr.getIsDefault())) {
+            if (Boolean.TRUE.equals(addr.getIsDefault())
+                    && (keepDefaultId == null || !keepDefaultId.equals(addr.getId()))) {
                 addr.setIsDefault(false);
                 addressRepository.save(addr);
+                changed = true;
             }
         }
+        if (changed) {
+            // Flush before inserting or promoting another default so PostgreSQL's
+            // partial unique index (uq_addresses_single_default_per_customer) is satisfied.
+            addressRepository.flush();
+        }
+    }
+
+    private boolean isEmailUniqueViolation(DataIntegrityViolationException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+        String message = cause != null ? cause.getMessage() : null;
+        if (message == null) {
+            return false;
+        }
+        String lower = message.toLowerCase(Locale.ROOT);
+        return lower.contains("customers_email_key") || lower.contains("uq_customers_email_lower");
     }
 
     private Customer findCustomerOrThrow(UUID customerId) {
@@ -187,7 +220,10 @@ public class CustomerServiceImpl implements CustomerService {
         List<AddressResponse> addressResponses = addressRepository.findByCustomerId(customer.getId()).stream()
                 .map(this::toAddressResponse)
                 .toList();
+        return toCustomerResponse(customer, addressResponses);
+    }
 
+    private CustomerResponse toCustomerResponse(Customer customer, List<AddressResponse> addressResponses) {
         return CustomerResponse.builder()
                 .id(customer.getId())
                 .email(customer.getEmail())
