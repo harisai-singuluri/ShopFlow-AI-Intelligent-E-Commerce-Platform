@@ -23,6 +23,7 @@ import com.shopflow.customer.model.AccountStatus;
 import com.shopflow.customer.model.Address;
 import com.shopflow.customer.model.AddressType;
 import com.shopflow.customer.model.Customer;
+import com.shopflow.customer.model.Role;
 import com.shopflow.customer.repository.AddressRepository;
 import com.shopflow.customer.repository.CustomerRepository;
 import java.time.OffsetDateTime;
@@ -91,11 +92,13 @@ class CustomerServiceImplTest {
         assertEquals(customerId, response.getId());
         assertEquals("aarav.sharma@example.com", response.getEmail());
         assertEquals(AccountStatus.ACTIVE, response.getStatus());
+        assertEquals(Role.ROLE_CUSTOMER, response.getRole());
         assertTrue(response.getAddresses().isEmpty());
         ArgumentCaptor<Customer> customerCaptor = ArgumentCaptor.forClass(Customer.class);
         verify(customerRepository).saveAndFlush(customerCaptor.capture());
         verify(passwordEncoder).encode("SecretPass123");
         verify(addressRepository, never()).findByCustomerId(any(UUID.class));
+        assertEquals(Role.ROLE_CUSTOMER, customerCaptor.getValue().getRole());
         assertEquals(encodedPassword, customerCaptor.getValue().getPasswordHash());
         assertNotEquals(registrationRequest.getPassword(), customerCaptor.getValue().getPasswordHash());
     }
