@@ -6,7 +6,7 @@ import com.shopflow.customer.dto.AddressResponse;
 import com.shopflow.customer.dto.CustomerRegistrationRequest;
 import com.shopflow.customer.dto.CustomerResponse;
 import com.shopflow.customer.dto.CustomerUpdateRequest;
-import com.shopflow.customer.CustomerService;
+import com.shopflow.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -81,6 +81,10 @@ public class CustomerController {
         return ResponseEntity.ok(ApiResponse.success("Addresses retrieved successfully", addresses));
     }
 
+    /**
+     * Full-update endpoint for street/city/state/postalCode/country fields (omitting
+     * {@code streetLine2} clears it). {@code addressType} and {@code isDefault} are preserved when null.
+     */
     @PutMapping("/{customerId}/addresses/{addressId}")
     public ResponseEntity<ApiResponse<AddressResponse>> updateAddress(
             @PathVariable UUID customerId,
