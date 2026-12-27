@@ -17,7 +17,8 @@ Phase 4 replaces the temporary Phase 3 OAuth2 Resource Server wiring with an exp
 | Package / Path | Class | Responsibility |
 | --- | --- | --- |
 | `com.shopflow.config` | `JwtProperties` | Binds and validates `app.security.jwt.{issuer,secret,expiration-seconds}`; fails fast on startup if missing, short (`< 32` chars), or `< 60s` expiry. |
-| `com.shopflow.config` | `SecurityConfig` | Configures stateless `SecurityFilterChain`, disables CSRF/formLogin/httpBasic/logout, enables `@EnableMethodSecurity`, registers `JwtAuthenticationFilter` and custom 401/403 handlers. |
+| `com.shopflow.config` | `CorsProperties` | Binds `app.cors.allowed-origins` (`CORS_ALLOWED_ORIGINS`) for direct cross-origin browser requests. |
+| `com.shopflow.config` | `SecurityConfig` | Configures stateless `SecurityFilterChain`, CORS, HTTP security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`, `no-store`), disables CSRF/formLogin/httpBasic/logout, enables `@EnableMethodSecurity`, registers `JwtAuthenticationFilter` and custom 401/403 handlers. |
 | `com.shopflow.security` | `JwtTokenProvider` | Signs JWTs containing `iss`, `sub` (customer UUID), `email`, `role`, `iat`, and `exp`. |
 | `com.shopflow.security` | `JwtTokenValidator` | Verifies signature, issuer, expiration, UUID subject, non-blank claims, and valid `Role` enum membership; returns `ValidatedTokenClaims`. |
 | `com.shopflow.security` | `JwtAuthenticationFilter` | `OncePerRequestFilter` extracting `Authorization: Bearer <token>`, validating claims, and populating `SecurityContextHolder`. Clears context on invalid/blank bearer tokens. |
@@ -143,3 +144,4 @@ Covers:
 - `CustomerOwnershipSecurityIT` — cross-customer 403 on all profile/address routes, `ROLE_ADMIN` 200 override
 - `AuthStatusSecurityIT` — mixed-case login, unknown email, suspended/inactive 403, wrong password on suspended 401
 - `CustomerControllerIT` & `ProductControllerIT` — Phase 2 and Phase 3 regression checks
+- `CorsAndHeadersSecurityIT` — allowed/disallowed CORS preflight checks and HTTP security headers
