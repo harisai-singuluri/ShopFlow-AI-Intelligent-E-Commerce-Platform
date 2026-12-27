@@ -80,12 +80,13 @@ class CustomerControllerIT extends BaseIntegrationTest {
         mockMvc.perform(get("/api/v1/customers/{customerId}", customerId))
                 .andExpect(status().isUnauthorized());
 
-        // Duplicate registration returns 409 Conflict
+        // Duplicate registration returns 409 Conflict without leaking the email
         mockMvc.perform(post("/api/v1/customers/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(regRequest)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error.code").value("CUSTOMER_ALREADY_EXISTS"));
+                .andExpect(jsonPath("$.error.code").value("CUSTOMER_ALREADY_EXISTS"))
+                .andExpect(jsonPath("$.message").value("An account with these details already exists"));
 
         // Fetch customer profile
         mockMvc.perform(get("/api/v1/customers/{customerId}", customerId)
@@ -93,7 +94,7 @@ class CustomerControllerIT extends BaseIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.firstName").value("Priya"));
 
-        // Update customer profile & status
+        // Update customer profile
         CustomerUpdateRequest updateRequest = CustomerUpdateRequest.builder()
                 .firstName("Priya")
                 .lastName("Nair-Menon")
@@ -130,11 +131,58 @@ class CustomerControllerIT extends BaseIntegrationTest {
         String addressId = objectMapper.readTree(addrResult.getResponse().getContentAsString())
                 .path("data").path("id").asText();
 
-        // List addresses
+        // Update address using PUT
+        AddressRequest updateAddressRequest = AddressRequest.builder()
+                .streetLine1("100 Feet Road, Updated")
+                .city("Bengaluru")
+                .state("Karnataka")
+                .postalCode("560038")
+                .country("India")
+                .build();
+
+        mockMvc.perform(put("/api/v1/customers/{customerId}/addresses/{addressId}", customerId, addressId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateAddressRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.streetLine1").value("100 Feet Road, Updated"))
+                .andExpect(jsonPath("$.data.addressType").value("SHIPPING"))
+                .andExpect(jsonPath("$.data.isDefault").value(true));
+
+        // Add second default address (exercises partial unique index + flush ordering)
+        AddressRequest secondAddressRequest = AddressRequest.builder()
+                .addressType(AddressType.BILLING)
+                .streetLine1("MG Road, Suite 12")
+                .city("Bengaluru")
+                .state("Karnataka")
+                .postalCode("560001")
+                .country("India")
+                .isDefault(true)
+                .build();
+
+        MvcResult secondAddrResult = mockMvc.perform(post("/api/v1/customers/{customerId}/addresses", customerId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(secondAddressRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.isDefault").value(true))
+                .andReturn();
+
+        String secondAddressId = objectMapper.readTree(secondAddrResult.getResponse().getContentAsString())
+                .path("data").path("id").asText();
+
+        // Delete second address
+        mockMvc.perform(delete("/api/v1/customers/{customerId}/addresses/{addressId}", customerId, secondAddressId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // List addresses (first address remains and is no longer default)
         mockMvc.perform(get("/api/v1/customers/{customerId}/addresses", customerId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].id").value(addressId));
+                .andExpect(jsonPath("$.data[0].id").value(addressId))
+                .andExpect(jsonPath("$.data[0].isDefault").value(false));
 
         // Delete address
         mockMvc.perform(delete("/api/v1/customers/{customerId}/addresses/{addressId}", customerId, addressId)
