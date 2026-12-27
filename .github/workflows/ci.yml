@@ -7,8 +7,12 @@ on:
     branches: ["main", "develop"]
 
 jobs:
-  build-and-test:
+  backend-build-and-test:
+    name: Backend (Spring Boot + Testcontainers)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,9 +23,59 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: "maven"
+          cache-dependency-path: backend/pom.xml
 
       - name: Run unit tests and package
         run: ./mvnw test-compile package -B
 
       - name: Run integration tests (Testcontainers)
         run: ./mvnw verify -B
+
+  frontend-check:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check whether frontend directory exists
+        id: check_frontend
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.check_frontend.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm ci
+
+      - name: Typecheck
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Lint
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Run unit tests
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm test
+
+      - name: Build production bundle
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm run build
