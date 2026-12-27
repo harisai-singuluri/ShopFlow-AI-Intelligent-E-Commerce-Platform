@@ -12,9 +12,10 @@ This frontend integrates exclusively with the implemented Customer Management an
 
 | Method | Endpoint | Auth | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/v1/customers/register` | Public | Register a new customer account |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate credentials & receive HS256 JWT |
-| `GET` | `/api/v1/customers/{customerId}` | Bearer JWT (Owner) | Fetch profile and saved addresses |
+| `POST` | `/api/v1/customers/register` | Public | Register a new customer account (`ROLE_CUSTOMER`) |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate credentials & receive `TokenResponse` (`expiresInSeconds`) |
+| `GET` | `/api/v1/auth/me` | Bearer JWT | Return current authenticated user (`customerId`, `email`, `role`) |
+| `GET` | `/api/v1/customers/{customerId}` | Bearer JWT (Owner / Admin) | Fetch profile and saved addresses |
 | `PUT` | `/api/v1/customers/{customerId}` | Bearer JWT (Owner) | Update `firstName`, `lastName`, `phoneNumber` |
 | `GET` | `/api/v1/customers/{customerId}/addresses` | Bearer JWT (Owner) | List saved shipping & billing addresses |
 | `POST` | `/api/v1/customers/{customerId}/addresses` | Bearer JWT (Owner) | Add a new address (first address defaults to primary) |
@@ -48,7 +49,6 @@ frontend/
 ├── eslint.config.mjs            # Next.js + TypeScript ESLint config
 ├── postcss.config.mjs           # Tailwind CSS v4 PostCSS plugin
 ├── README.md                    # This guide
-├── INTERVIEW_GUIDE.md           # Technical walkthrough for interviews
 └── src/
     ├── app/
     │   ├── layout.tsx           # Root HTML, fonts, AuthProvider, ToastProvider
