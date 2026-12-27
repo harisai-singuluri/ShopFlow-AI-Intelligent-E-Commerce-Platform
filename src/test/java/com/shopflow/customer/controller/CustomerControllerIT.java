@@ -9,9 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shopflow.auth.dto.LoginRequest;
 import com.shopflow.base.BaseIntegrationTest;
 import com.shopflow.customer.dto.AddressRequest;
-import com.shopflow.customer.dto.CustomerLoginRequest;
 import com.shopflow.customer.dto.CustomerRegistrationRequest;
 import com.shopflow.customer.dto.CustomerUpdateRequest;
 import com.shopflow.customer.model.AddressType;
@@ -50,6 +50,7 @@ class CustomerControllerIT extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.email").value(email))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.role").value("ROLE_CUSTOMER"))
                 .andExpect(jsonPath("$.data.passwordHash").doesNotExist())
                 .andReturn();
 
@@ -58,27 +59,23 @@ class CustomerControllerIT extends BaseIntegrationTest {
 
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(CustomerLoginRequest.builder()
-                                .email(email)
-                                .password(regRequest.getPassword())
-                                .build())))
+                        .content(objectMapper.writeValueAsString(new LoginRequest(email, regRequest.getPassword()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.data.expiresInSeconds").value(3600))
                 .andReturn();
         String token = objectMapper.readTree(loginResult.getResponse().getContentAsString())
                 .path("data").path("accessToken").asText();
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(CustomerLoginRequest.builder()
-                                .email(email)
-                                .password("incorrect-password")
-                                .build())))
+                        .content(objectMapper.writeValueAsString(new LoginRequest(email, "incorrect-password"))))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("INVALID_CREDENTIALS"));
 
         mockMvc.perform(get("/api/v1/customers/{customerId}", customerId))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"));
 
         // Duplicate registration returns 409 Conflict without leaking the email
         mockMvc.perform(post("/api/v1/customers/register")
@@ -202,7 +199,8 @@ class CustomerControllerIT extends BaseIntegrationTest {
 
         mockMvc.perform(get("/api/v1/customers/{customerId}", otherId)
                         .header("Authorization", "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
 
         mockMvc.perform(get("/api/v1/customers/{customerId}", ownerId)
                         .header("Authorization", "Bearer " + token))
@@ -226,10 +224,7 @@ class CustomerControllerIT extends BaseIntegrationTest {
     }
 
     private String login(String email, String password) throws Exception {
-        CustomerLoginRequest request = CustomerLoginRequest.builder()
-                .email(email)
-                .password(password)
-                .build();
+        LoginRequest request = new LoginRequest(email, password);
         MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
