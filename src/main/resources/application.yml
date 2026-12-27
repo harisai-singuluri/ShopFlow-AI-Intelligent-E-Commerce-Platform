@@ -23,6 +23,13 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+app:
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:shopflow}
+      secret: ${JWT_SECRET:}
+      expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+
 shopflow:
   security:
     jwt:
