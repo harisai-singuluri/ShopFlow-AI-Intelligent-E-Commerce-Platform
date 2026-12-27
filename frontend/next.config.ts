@@ -13,6 +13,9 @@ const BACKEND_API_URL = (
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname),
+  images: {
+    unoptimized: true,
+  },
   async rewrites() {
     return [
       {

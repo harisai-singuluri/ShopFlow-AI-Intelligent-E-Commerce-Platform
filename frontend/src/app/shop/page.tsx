@@ -114,8 +114,8 @@ export default function ShopPage() {
           <div className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-sky-500/15 blur-3xl" />
 
-          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <div className="max-w-2xl space-y-4">
+          <div className="relative z-10 flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
+            <div className="max-w-xl space-y-4">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/8 px-3 py-1 text-xs font-medium text-indigo-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Curated Workspace Essentials
@@ -123,40 +123,64 @@ export default function ShopPage() {
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
                 Thoughtful gear for focused work and everyday life.
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
                 Browse live inventory, compare specs and stock availability, and
                 keep your delivery details ready in your ShopFlow account.
               </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a href="#catalog">
+                  <Button size="lg">
+                    Explore catalog
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </a>
+                {session ? (
+                  <Link href={ROUTES.products}>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="border-white/15 bg-white/8 text-white hover:border-white/25 hover:bg-white/15 hover:text-white"
+                    >
+                      Manage inventory
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href={ROUTES.login}>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="border-white/15 bg-white/8 text-white hover:border-white/25 hover:bg-white/15 hover:text-white"
+                    >
+                      Sign in to account
+                    </Button>
+                  </Link>
+                )}
+              </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <a href="#catalog">
-                <Button size="lg">
-                  Explore catalog
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-              {session ? (
-                <Link href={ROUTES.products}>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="border-white/15 bg-white/8 text-white hover:border-white/25 hover:bg-white/15 hover:text-white"
-                  >
-                    Manage inventory
-                  </Button>
-                </Link>
-              ) : (
-                <Link href={ROUTES.login}>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="border-white/15 bg-white/8 text-white hover:border-white/25 hover:bg-white/15 hover:text-white"
-                  >
-                    Sign in to account
-                  </Button>
-                </Link>
-              )}
+            {/* Featured Studio Preview Trio */}
+            <div className="hidden shrink-0 items-center gap-3 lg:flex">
+              {[
+                { src: "/images/products/headphones.jpg", alt: "Wireless headphones" },
+                { src: "/images/products/keyboard.jpg", alt: "Mechanical keyboard" },
+                { src: "/images/products/monitor.jpg", alt: "4K reference monitor" },
+              ].map((item, idx) => (
+                <div
+                  key={item.src}
+                  className={cn(
+                    "overflow-hidden rounded-2xl border border-white/15 bg-slate-100 shadow-2xl shadow-black/40 transition-transform duration-300 hover:-translate-y-1",
+                    idx === 1 ? "h-48 w-40 -mt-5" : "h-40 w-32 mt-4 opacity-90",
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </section>
