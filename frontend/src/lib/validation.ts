@@ -4,6 +4,7 @@ import type {
   CustomerUpdateRequest,
 } from "@/types/customer";
 import type { CustomerLoginRequest } from "@/types/auth";
+import type { ProductRequest } from "@/types/product";
 
 export type FieldErrors<T extends string = string> = Partial<Record<T, string>>;
 
@@ -176,4 +177,59 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     4: { score: 4, label: "Strong", colorClass: "bg-emerald-500" },
   };
   return map[Math.max(1, score)] ?? { score: 1, label: "Weak", colorClass: "bg-rose-500" };
+}
+
+export type ProductFormField =
+  | "sku"
+  | "name"
+  | "description"
+  | "price"
+  | "availableQuantity";
+
+export function validateProductForm(
+  values: Omit<ProductRequest, "price" | "availableQuantity"> & {
+    price: string | number;
+    availableQuantity: string | number;
+  },
+): FieldErrors<ProductFormField> {
+  const errors: FieldErrors<ProductFormField> = {};
+  const sku = values.sku.trim();
+  const name = values.name.trim();
+  const description = values.description ?? "";
+
+  if (!sku) {
+    errors.sku = "SKU is required";
+  } else if (sku.length > 64) {
+    errors.sku = "SKU must not exceed 64 characters";
+  }
+
+  if (!name) {
+    errors.name = "Product name is required";
+  } else if (name.length > 255) {
+    errors.name = "Product name must not exceed 255 characters";
+  }
+
+  if (description.length > 4000) {
+    errors.description = "Description must not exceed 4000 characters";
+  }
+
+  const rawPrice = String(values.price).trim();
+  const priceNumber = Number(rawPrice);
+  if (rawPrice === "" || Number.isNaN(priceNumber)) {
+    errors.price = "Price is required";
+  } else if (priceNumber < 0) {
+    errors.price = "Price must be zero or greater";
+  } else if (!/^\d{1,10}(\.\d{1,2})?$/.test(rawPrice)) {
+    errors.price = "Up to 10 digits and 2 decimal places";
+  }
+
+  const rawQty = String(values.availableQuantity).trim();
+  const qtyNumber = Number(rawQty);
+  if (rawQty === "" || Number.isNaN(qtyNumber) || !Number.isInteger(qtyNumber)) {
+    errors.availableQuantity = "Enter a whole number";
+  } else if (qtyNumber < 0) {
+    errors.availableQuantity = "Quantity must be zero or greater";
+  }
+
+  return errors;
 }

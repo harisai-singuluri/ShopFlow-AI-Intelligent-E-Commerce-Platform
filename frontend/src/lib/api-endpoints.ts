@@ -16,4 +16,8 @@ export const API_ENDPOINTS = {
     addressById: (customerId: string, addressId: string) =>
       `/api/v1/customers/${customerId}/addresses/${addressId}`,
   },
+  products: {
+    base: "/api/v1/products",
+    byId: (productId: string) => `/api/v1/products/${productId}`,
+  },
 } as const;

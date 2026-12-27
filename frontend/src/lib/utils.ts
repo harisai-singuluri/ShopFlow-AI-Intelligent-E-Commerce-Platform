@@ -77,3 +77,22 @@ export function truncateId(id: string, head = 8, tail = 4): string {
   }
   return `${id.slice(0, head)}…${id.slice(-tail)}`;
 }
+
+export function formatCurrency(amount: number, currency = "USD"): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export type StockLevel = "in_stock" | "low_stock" | "out_of_stock";
+
+export const LOW_STOCK_THRESHOLD = 5;
+
+export function getStockLevel(quantity: number): StockLevel {
+  if (quantity <= 0) return "out_of_stock";
+  if (quantity <= LOW_STOCK_THRESHOLD) return "low_stock";
+  return "in_stock";
+}
