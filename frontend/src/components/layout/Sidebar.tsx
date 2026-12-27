@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Clock,
   ExternalLink,
@@ -19,6 +20,7 @@ import { cn, formatFullName, getInitials } from "@/lib/utils";
 import { ROUTES } from "@/lib/config";
 import { useAuth } from "@/context/AuthContext";
 import { UPCOMING_FEATURES } from "@/constants/api-contract";
+import { EASE_SMOOTH, SPRING_SNAPPY } from "@/components/ui/MotionPrimitives";
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -116,21 +118,29 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   href={href}
                   onClick={onCloseMobile}
                   className={cn(
-                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
+                    "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-white/10 text-white"
+                      ? "text-white"
                       : "text-slate-400 hover:bg-white/5 hover:text-slate-100",
                   )}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active-indicator"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-lg bg-white/10"
+                      aria-hidden="true"
+                    />
+                  )}
                   <Icon
                     className={cn(
-                      "h-4.5 w-4.5 shrink-0 transition-colors",
+                      "relative z-10 h-4.5 w-4.5 shrink-0 transition-colors",
                       active
                         ? "text-white"
                         : "text-slate-500 group-hover:text-slate-300",
                     )}
                   />
-                  <span>{label}</span>
+                  <span className="relative z-10">{label}</span>
                 </Link>
               );
             })}
@@ -211,18 +221,30 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="animate-fade-in fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-72 max-w-[85vw] shadow-2xl">
-            {content}
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+              className="relative z-10 w-72 max-w-[85vw] shadow-2xl"
+            >
+              {content}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -6,24 +6,18 @@ import { addressService } from "@/services/address.service";
 import { ApiError } from "@/types/api";
 import type { Address, AddressRequest } from "@/types/customer";
 
-/**
- * Encapsulates CRUD operations and state synchronization for the authenticated
- * customer's saved addresses (`GET/POST/PUT/DELETE /api/v1/customers/{id}/addresses`).
- */
 export function useAddresses() {
-  const { session, customer, setCustomer, logout } = useAuth();
+  const { session, customer, setCustomerAddresses, logout } = useAuth();
   const [addresses, setAddresses] = useState<Address[]>(customer?.addresses ?? []);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const syncIntoCustomer = useCallback(
+  const syncAddresses = useCallback(
     (nextAddresses: Address[]) => {
       setAddresses(nextAddresses);
-      if (customer) {
-        setCustomer({ ...customer, addresses: nextAddresses });
-      }
+      setCustomerAddresses(nextAddresses);
     },
-    [customer, setCustomer],
+    [setCustomerAddresses],
   );
 
   const fetchAddresses = useCallback(async () => {
@@ -39,10 +33,7 @@ export function useAddresses() {
         session.accessToken,
         session.mode,
       );
-      setAddresses(data);
-      setCustomer(
-        customer ? { ...customer, addresses: data } : null,
-      );
+      syncAddresses(data);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         logout();
@@ -54,9 +45,7 @@ export function useAddresses() {
     } finally {
       setIsLoading(false);
     }
-    // Intentionally omit `customer` to avoid refetch loops when syncing addresses.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, logout, setCustomer]);
+  }, [session, logout, syncAddresses]);
 
   useEffect(() => {
     void fetchAddresses();
@@ -64,32 +53,28 @@ export function useAddresses() {
 
   const createAddress = useCallback(
     async (request: AddressRequest): Promise<Address> => {
-      if (!session) {
-        throw new Error("Not authenticated");
-      }
+      if (!session) throw new Error("Not authenticated");
       const created = await addressService.create(
         session.customerId,
         request,
         session.accessToken,
         session.mode,
       );
-      // Refetch so any previous default demoted by the backend stays accurate.
+      // Refetch so any previously default address demoted server-side stays in sync.
       const refreshed = await addressService.list(
         session.customerId,
         session.accessToken,
         session.mode,
       );
-      syncIntoCustomer(refreshed);
+      syncAddresses(refreshed);
       return created;
     },
-    [session, syncIntoCustomer],
+    [session, syncAddresses],
   );
 
   const updateAddress = useCallback(
     async (addressId: string, request: AddressRequest): Promise<Address> => {
-      if (!session) {
-        throw new Error("Not authenticated");
-      }
+      if (!session) throw new Error("Not authenticated");
       const updated = await addressService.update(
         session.customerId,
         addressId,
@@ -102,27 +87,28 @@ export function useAddresses() {
         session.accessToken,
         session.mode,
       );
-      syncIntoCustomer(refreshed);
+      syncAddresses(refreshed);
       return updated;
     },
-    [session, syncIntoCustomer],
+    [session, syncAddresses],
   );
 
   const deleteAddress = useCallback(
     async (addressId: string): Promise<void> => {
-      if (!session) {
-        throw new Error("Not authenticated");
-      }
+      if (!session) throw new Error("Not authenticated");
       await addressService.remove(
         session.customerId,
         addressId,
         session.accessToken,
         session.mode,
       );
-      const next = addresses.filter((addr) => addr.id !== addressId);
-      syncIntoCustomer(next);
+      setAddresses((prev) => {
+        const next = prev.filter((addr) => addr.id !== addressId);
+        setCustomerAddresses(next);
+        return next;
+      });
     },
-    [session, addresses, syncIntoCustomer],
+    [session, setCustomerAddresses],
   );
 
   const setAsDefault = useCallback(

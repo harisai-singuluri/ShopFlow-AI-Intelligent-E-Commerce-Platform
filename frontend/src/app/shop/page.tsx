@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -23,6 +24,7 @@ import { StorefrontProductCard } from "@/components/products/StorefrontProductCa
 import { getProductCategory } from "@/components/products/ProductArtwork";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SPRING_SNAPPY } from "@/components/ui/MotionPrimitives";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 type StockFilter = "all" | "in_stock" | "low_stock" | "out_of_stock";
@@ -238,21 +240,32 @@ export default function ShopPage() {
           {!error && products.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat)}
-                    className={cn(
-                      "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                      categoryFilter === cat
-                        ? "bg-slate-900 text-white shadow-xs"
-                        : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
-                    )}
-                  >
-                    {cat}
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const selected = categoryFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat)}
+                      className={cn(
+                        "relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                        selected
+                          ? "text-white"
+                          : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                      )}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId="shop-category-active"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-full bg-slate-900 shadow-xs"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">

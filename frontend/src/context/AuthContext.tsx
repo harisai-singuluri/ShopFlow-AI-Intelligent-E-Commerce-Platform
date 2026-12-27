@@ -38,6 +38,7 @@ interface AuthContextValue {
   logout: () => void;
   refreshCustomer: () => Promise<void>;
   setCustomer: (customer: Customer | null) => void;
+  setCustomerAddresses: (addresses: Customer["addresses"]) => void;
   resetDemoWorkspace: () => Promise<void>;
 }
 
@@ -214,6 +215,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await fetchCustomer(session);
   }, [session, fetchCustomer]);
 
+  const setCustomerAddresses = useCallback((addresses: Customer["addresses"]) => {
+    setCustomer((prev) => (prev ? { ...prev, addresses } : prev));
+  }, []);
+
   const resetDemoWorkspace = useCallback(async () => {
     demoStore.resetDemoData();
     if (session?.mode === "demo") {
@@ -234,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: clearAuth,
       refreshCustomer,
       setCustomer,
+      setCustomerAddresses,
       resetDemoWorkspace,
     }),
     [
@@ -247,6 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       clearAuth,
       refreshCustomer,
+      setCustomerAddresses,
       resetDemoWorkspace,
     ],
   );

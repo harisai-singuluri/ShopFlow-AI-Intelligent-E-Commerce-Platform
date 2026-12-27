@@ -18,6 +18,7 @@ import { ROUTES } from "@/lib/config";
 import { formatDurationSeconds } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { StaggerGroup, StaggerItem } from "@/components/ui/MotionPrimitives";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { ProfileSummaryCard } from "@/components/dashboard/ProfileSummaryCard";
 import { DefaultAddressCard } from "@/components/dashboard/DefaultAddressCard";
@@ -107,44 +108,52 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Profile Completion"
-          value={`${profileCompletionPct}%`}
-          hint={`${profileFieldsCompleted} of 5 customer details provided`}
-          icon={<UserCheck className="h-5 w-5" />}
-          accent="indigo"
-        />
-        <StatCard
-          label="Saved Addresses"
-          value={addresses.length}
-          hint={`${shippingCount} shipping · ${billingCount} billing`}
-          icon={<MapPin className="h-5 w-5" />}
-          accent="sky"
-        />
-        <StatCard
-          label="Account Status"
-          value={customer.status}
-          hint={
-            defaultAddress
-              ? `Default: ${defaultAddress.city}, ${defaultAddress.state}`
-              : "No default address assigned"
-          }
-          icon={<ShieldCheck className="h-5 w-5" />}
-          accent="emerald"
-        />
-        <StatCard
-          label="Session Remaining"
-          value={formatDurationSeconds(remainingSeconds)}
-          hint={
-            session?.mode === "demo"
-              ? "Preview session countdown"
-              : "Time left before signing in again"
-          }
-          icon={<Clock className="h-5 w-5" />}
-          accent="amber"
-        />
-      </div>
+      <StaggerGroup className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StaggerItem>
+          <StatCard
+            label="Profile Completion"
+            value={`${profileCompletionPct}%`}
+            hint={`${profileFieldsCompleted} of 5 customer details provided`}
+            icon={<UserCheck className="h-5 w-5" />}
+            accent="indigo"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Saved Addresses"
+            value={addresses.length}
+            hint={`${shippingCount} shipping · ${billingCount} billing`}
+            icon={<MapPin className="h-5 w-5" />}
+            accent="sky"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Account Status"
+            value={customer.status}
+            hint={
+              defaultAddress
+                ? `Default: ${defaultAddress.city}, ${defaultAddress.state}`
+                : "No default address assigned"
+            }
+            icon={<ShieldCheck className="h-5 w-5" />}
+            accent="emerald"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Session Remaining"
+            value={formatDurationSeconds(remainingSeconds)}
+            hint={
+              session?.mode === "demo"
+                ? "Preview session countdown"
+                : "Time left before signing in again"
+            }
+            icon={<Clock className="h-5 w-5" />}
+            accent="amber"
+          />
+        </StaggerItem>
+      </StaggerGroup>
 
       {/* Identity + Default Address Spotlight */}
       <div className="grid gap-6 lg:grid-cols-2">

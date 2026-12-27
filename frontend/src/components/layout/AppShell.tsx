@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { ModeBanner } from "@/components/ui/ModeBanner";
+import { PageTransition } from "@/components/ui/MotionPrimitives";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
         <ModeBanner />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          {children}
+          <PageTransition key={pathname}>{children}</PageTransition>
         </main>
       </div>
     </div>

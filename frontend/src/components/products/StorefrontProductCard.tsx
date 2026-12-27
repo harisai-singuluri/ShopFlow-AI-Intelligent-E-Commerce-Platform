@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { Product } from "@/types/product";
 import { ROUTES } from "@/lib/config";
@@ -18,9 +21,16 @@ export function StorefrontProductCard({
     : ROUTES.productDetail(product.id);
 
   return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -3 }}
+    >
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/6"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition-colors transition-shadow duration-200 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/6"
     >
       <div className="relative">
         <ProductArtwork sku={product.sku} name={product.name} size="card" />
@@ -59,5 +69,6 @@ export function StorefrontProductCard({
         </div>
       </div>
     </Link>
+    </motion.div>
   );
 }
