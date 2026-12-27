@@ -26,10 +26,16 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("Invalid email or password", "INVALID_CREDENTIALS", null));
     }
 
+    @ExceptionHandler(AccountNotActiveException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccountNotActive(AccountNotActiveException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Account is not active", "ACCOUNT_NOT_ACTIVE", null));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.error("You cannot access another customer's data", "ACCESS_DENIED", null));
+                .body(ApiResponse.error("You do not have permission to access this resource", "FORBIDDEN", null));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
