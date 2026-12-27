@@ -60,15 +60,16 @@ function buildSessionFromLogin(
 
   const expiresAt = claims.exp
     ? claims.exp * 1000
-    : Date.now() + loginResponse.expiresIn * 1000;
+    : Date.now() + loginResponse.expiresInSeconds * 1000;
 
   return {
     accessToken: loginResponse.accessToken,
     tokenType: loginResponse.tokenType || "Bearer",
-    expiresIn: loginResponse.expiresIn,
+    expiresInSeconds: loginResponse.expiresInSeconds,
     expiresAt,
     customerId,
     email: claims.email ?? fallbackEmail,
+    role: claims.role,
     mode,
   };
 }

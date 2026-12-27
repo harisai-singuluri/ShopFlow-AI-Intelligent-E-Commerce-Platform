@@ -6,6 +6,7 @@ export const API_ENDPOINTS = {
   health: "/actuator/health",
   auth: {
     login: "/api/v1/auth/login",
+    me: "/api/v1/auth/me",
   },
   customers: {
     register: "/api/v1/customers/register",

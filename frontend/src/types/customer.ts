@@ -4,6 +4,11 @@
 export type AccountStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
 /**
+ * Mirrors `com.shopflow.customer.model.Role`.
+ */
+export type Role = "ROLE_CUSTOMER" | "ROLE_ADMIN";
+
+/**
  * Mirrors `com.shopflow.customer.model.AddressType`.
  */
 export type AddressType = "SHIPPING" | "BILLING";
@@ -35,6 +40,7 @@ export interface Customer {
   lastName: string;
   phoneNumber: string | null;
   status: AccountStatus;
+  role: Role;
   addresses: Address[];
   createdAt: string;
   updatedAt: string;

@@ -48,6 +48,7 @@ function createSeedDb(): DemoRecord[] {
     lastName: "Nair",
     phoneNumber: "+91-9845012345",
     status: "ACTIVE",
+    role: "ROLE_CUSTOMER",
     createdAt: daysAgo(42),
     updatedAt: daysAgo(2),
     addresses: [
@@ -152,7 +153,11 @@ function toBase64Url(value: string): string {
   return btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function issueDemoToken(customerId: string, email: string): CustomerLoginResponse {
+function issueDemoToken(
+  customerId: string,
+  email: string,
+  role: Customer["role"] = "ROLE_CUSTOMER",
+): CustomerLoginResponse {
   const issuedAt = Math.floor(Date.now() / 1000);
   const expiresAt = issuedAt + DEMO_TTL_SECONDS;
   const header = toBase64Url(JSON.stringify({ alg: "HS256", typ: "JWT", mode: "DEMO" }));
@@ -161,6 +166,7 @@ function issueDemoToken(customerId: string, email: string): CustomerLoginRespons
       iss: "shopflow-demo-preview",
       sub: customerId,
       email,
+      role,
       iat: issuedAt,
       exp: expiresAt,
     }),
@@ -168,7 +174,7 @@ function issueDemoToken(customerId: string, email: string): CustomerLoginRespons
   return {
     accessToken: `${header}.${payload}.demo-preview-unsigned`,
     tokenType: "Bearer",
-    expiresIn: DEMO_TTL_SECONDS,
+    expiresInSeconds: DEMO_TTL_SECONDS,
   };
 }
 
@@ -198,7 +204,18 @@ export const demoStore = {
     await delay(200);
     const db = readDb();
     const record = db[0] ?? createSeedDb()[0]!;
-    return issueDemoToken(record.customer.id, record.customer.email);
+    return issueDemoToken(record.customer.id, record.customer.email, record.customer.role);
+  },
+
+  async getCurrentUser() {
+    await delay(120);
+    const db = readDb();
+    const record = db[0] ?? createSeedDb()[0]!;
+    return {
+      customerId: record.customer.id,
+      email: record.customer.email,
+      role: record.customer.role,
+    };
   },
 
   async login(email: string, password: string): Promise<CustomerLoginResponse> {
@@ -213,7 +230,7 @@ export const demoStore = {
         code: "INVALID_CREDENTIALS",
       });
     }
-    return issueDemoToken(match.customer.id, match.customer.email);
+    return issueDemoToken(match.customer.id, match.customer.email, match.customer.role);
   },
 
   async register(request: CustomerRegistrationRequest): Promise<Customer> {
@@ -235,6 +252,7 @@ export const demoStore = {
       lastName: request.lastName.trim(),
       phoneNumber: normalizeOptional(request.phoneNumber),
       status: "ACTIVE",
+      role: "ROLE_CUSTOMER",
       addresses: [],
       createdAt: now,
       updatedAt: now,

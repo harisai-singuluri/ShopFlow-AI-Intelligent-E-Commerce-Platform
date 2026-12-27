@@ -1,5 +1,7 @@
+import type { Role } from "@/types/customer";
+
 /**
- * Mirrors `com.shopflow.customer.dto.CustomerLoginRequest`.
+ * Mirrors `com.shopflow.auth.dto.LoginRequest`.
  */
 export interface CustomerLoginRequest {
   email: string;
@@ -7,38 +9,49 @@ export interface CustomerLoginRequest {
 }
 
 /**
- * Mirrors `com.shopflow.customer.dto.CustomerLoginResponse`.
+ * Mirrors `com.shopflow.auth.dto.TokenResponse`.
  */
 export interface CustomerLoginResponse {
   accessToken: string;
   tokenType: string;
-  expiresIn: number;
+  expiresInSeconds: number;
 }
 
 /**
- * Decoded display-only claims issued by `com.shopflow.security.JwtTokenService`.
+ * Mirrors `com.shopflow.auth.dto.AuthenticatedUserResponse`.
+ */
+export interface AuthenticatedUser {
+  customerId: string;
+  email: string;
+  role: Role;
+}
+
+/**
+ * Decoded display-only claims issued by `com.shopflow.security.JwtTokenProvider`.
  * Note: Signature verification is always performed by the Spring Boot backend.
  */
 export interface JwtClaims {
   iss?: string;
   sub?: string;
   email?: string;
+  role?: Role;
   iat?: number;
   exp?: number;
 }
 
 /**
- * Explicitly distinguishes real Spring Boot API sessions from the opt-in
- * local Demo Preview mode. Demo mode is never activated silently.
+ * Explicitly distinguishes real backend API sessions from the opt-in
+ * local Preview Mode. Preview Mode is never activated silently.
  */
 export type DataMode = "live" | "demo";
 
 export interface AuthSession {
   accessToken: string;
   tokenType: string;
-  expiresIn: number;
+  expiresInSeconds: number;
   expiresAt: number; // epoch milliseconds
   customerId: string;
   email: string;
+  role?: Role;
   mode: DataMode;
 }

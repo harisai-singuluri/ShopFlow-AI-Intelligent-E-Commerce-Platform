@@ -2,6 +2,7 @@ import { apiRequest } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";
 import { demoStore } from "@/lib/mock-store";
 import type {
+  AuthenticatedUser,
   CustomerLoginRequest,
   CustomerLoginResponse,
   DataMode,
@@ -27,6 +28,16 @@ export const authService = {
 
   async loginDemo(): Promise<CustomerLoginResponse> {
     return demoStore.loginDemoAccount();
+  },
+
+  async me(token: string, mode: DataMode = "live"): Promise<AuthenticatedUser> {
+    if (mode === "demo") {
+      return demoStore.getCurrentUser();
+    }
+    return apiRequest<AuthenticatedUser>(API_ENDPOINTS.auth.me, {
+      method: "GET",
+      token,
+    });
   },
 
   async register(
