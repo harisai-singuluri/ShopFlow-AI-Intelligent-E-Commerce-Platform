@@ -12,4 +12,10 @@ public record LoginRequest(
         @NotBlank(message = "Password is required")
         @Size(max = 128, message = "Password must not exceed 128 characters")
         String password
-) {}
+) {
+    public LoginRequest {
+        if (email != null) {
+            email = email.trim();
+        }
+    }
+}
