@@ -3,16 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Phone,
-  UserRound,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { APP_CONFIG, ROUTES } from "@/lib/config";
 import {
@@ -82,8 +73,8 @@ export default function RegisterPage() {
       toast.success(
         "Account created",
         mode === "demo"
-          ? "Welcome! Your sample account is saved locally."
-          : "Welcome to ShopFlow!",
+          ? "Your sample account is saved locally."
+          : "Welcome to ShopFlow.",
       );
       router.push(ROUTES.dashboard);
     } catch (err) {
@@ -101,25 +92,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="animate-slide-up rounded-2xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-900/4 sm:p-8">
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900">
-          Create your account
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Enter your details to get started with ShopFlow.
+    <div className="animate-fade-in">
+      <div className="mb-7">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Create account
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-500">
+          Set up your profile and saved delivery addresses.
         </p>
       </div>
 
       {APP_CONFIG.demoModeEnabled && (
-        <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-medium">
+        <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-xs font-medium">
           <button
             type="button"
             onClick={() => setMode("live")}
             className={
               mode === "live"
-                ? "rounded-lg bg-white py-2 text-slate-900 shadow-xs transition"
-                : "rounded-lg py-2 text-slate-500 transition hover:text-slate-700"
+                ? "rounded-md bg-white py-1.5 text-slate-900 shadow-xs transition"
+                : "rounded-md py-1.5 text-slate-500 transition hover:text-slate-700"
             }
           >
             Standard account
@@ -129,8 +120,8 @@ export default function RegisterPage() {
             onClick={() => setMode("demo")}
             className={
               mode === "demo"
-                ? "rounded-lg bg-amber-50 py-2 text-amber-900 shadow-xs ring-1 ring-amber-200/70 transition"
-                : "rounded-lg py-2 text-slate-500 transition hover:text-slate-700"
+                ? "rounded-md bg-white py-1.5 text-slate-900 shadow-xs transition"
+                : "rounded-md py-1.5 text-slate-500 transition hover:text-slate-700"
             }
           >
             Local preview
@@ -141,14 +132,14 @@ export default function RegisterPage() {
       {formError && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-800"
+          className="mb-4 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs leading-relaxed text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{formError}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             name="firstName"
@@ -162,7 +153,6 @@ export default function RegisterPage() {
               clearFieldError("firstName");
             }}
             error={fieldErrors.firstName}
-            leftIcon={<UserRound className="h-4 w-4" />}
           />
           <Input
             name="lastName"
@@ -182,8 +172,8 @@ export default function RegisterPage() {
         <Input
           name="email"
           type="email"
-          label="Email address"
-          placeholder="priya.nair@example.com"
+          label="Email"
+          placeholder="you@example.com"
           autoComplete="email"
           required
           value={email}
@@ -192,7 +182,6 @@ export default function RegisterPage() {
             clearFieldError("email");
           }}
           error={fieldErrors.email}
-          leftIcon={<Mail className="h-4 w-4" />}
         />
 
         <Input
@@ -207,8 +196,6 @@ export default function RegisterPage() {
             clearFieldError("phoneNumber");
           }}
           error={fieldErrors.phoneNumber}
-          hint="Optional · 7–20 digits, spaces, +, -, or parentheses"
-          leftIcon={<Phone className="h-4 w-4" />}
         />
 
         <div className="space-y-2">
@@ -216,7 +203,7 @@ export default function RegisterPage() {
             name="password"
             type={showPassword ? "text" : "password"}
             label="Password"
-            placeholder="Minimum 8 characters"
+            placeholder="At least 8 characters"
             autoComplete="new-password"
             required
             value={password}
@@ -225,7 +212,6 @@ export default function RegisterPage() {
               clearFieldError("password");
             }}
             error={fieldErrors.password}
-            leftIcon={<Lock className="h-4 w-4" />}
             rightElement={
               <button
                 type="button"
@@ -255,7 +241,7 @@ export default function RegisterPage() {
                   />
                 ))}
               </div>
-              <span className="w-12 text-right text-[11px] font-medium text-slate-600">
+              <span className="w-12 text-right text-[11px] font-medium text-slate-500">
                 {strength.label}
               </span>
             </div>
@@ -265,19 +251,19 @@ export default function RegisterPage() {
         <Button
           type="submit"
           size="lg"
+          variant="secondary"
           isLoading={isSubmitting}
-          className="mt-2 w-full"
+          className="mt-1 w-full"
         >
           {mode === "demo" ? "Create preview account" : "Create account"}
-          <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-7 text-center text-sm text-slate-500">
         Already have an account?{" "}
         <Link
           href={ROUTES.login}
-          className="font-semibold text-indigo-600 transition hover:text-indigo-700"
+          className="font-medium text-slate-900 underline underline-offset-4 transition hover:text-indigo-600"
         >
           Sign in
         </Link>

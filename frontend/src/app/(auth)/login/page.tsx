@@ -3,15 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Sparkles,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { APP_CONFIG, ROUTES } from "@/lib/config";
 import { validateLoginForm, type FieldErrors } from "@/lib/validation";
@@ -94,31 +86,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="animate-slide-up rounded-2xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-900/4 sm:p-8">
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900">
-          Welcome back
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Sign in to manage your profile and saved addresses.
+    <div className="animate-fade-in">
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Sign in
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-500">
+          Enter your email and password to access your account.
         </p>
       </div>
 
       {formError && (
         <div
           role="alert"
-          className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-800"
+          className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs leading-relaxed text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{formError}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           name="email"
           type="email"
-          label="Email address"
+          label="Email"
           placeholder="you@example.com"
           autoComplete="email"
           required
@@ -130,7 +122,6 @@ export default function LoginPage() {
             }
           }}
           error={fieldErrors.email}
-          leftIcon={<Mail className="h-4 w-4" />}
         />
 
         <Input
@@ -148,7 +139,6 @@ export default function LoginPage() {
             }
           }}
           error={fieldErrors.password}
-          leftIcon={<Lock className="h-4 w-4" />}
           rightElement={
             <button
               type="button"
@@ -168,12 +158,12 @@ export default function LoginPage() {
         <Button
           type="submit"
           size="lg"
+          variant="secondary"
           isLoading={isSubmitting}
           disabled={isStartingPreview}
-          className="mt-2 w-full"
+          className="mt-1 w-full"
         >
           Sign in
-          <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
 
@@ -181,48 +171,33 @@ export default function LoginPage() {
         <div className="mt-6">
           <div className="relative flex items-center py-1">
             <div className="flex-1 border-t border-slate-200" />
-            <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Or explore first
-            </span>
+            <span className="mx-3 text-xs text-slate-400">or</span>
             <div className="flex-1 border-t border-slate-200" />
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
+            isLoading={isStartingPreview}
+            disabled={isSubmitting}
             onClick={handlePreviewLogin}
-            disabled={isStartingPreview || isSubmitting}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-800 disabled:opacity-60"
+            className="mt-3 w-full"
           >
-            <Sparkles className="h-4 w-4 text-indigo-600" />
-            {isStartingPreview
-              ? "Opening preview…"
-              : "Try interactive preview"}
-          </button>
-          <p className="mt-2 text-center text-[11px] text-slate-500">
-            Explore a sample account stored locally in your browser.
-          </p>
+            Continue with sample account
+          </Button>
         </div>
       )}
 
-      <p className="mt-6 text-center text-sm text-slate-500">
-        New to ShopFlow?{" "}
+      <p className="mt-8 text-center text-sm text-slate-500">
+        Don&apos;t have an account?{" "}
         <Link
           href={ROUTES.register}
-          className="font-semibold text-indigo-600 transition hover:text-indigo-700"
+          className="font-medium text-slate-900 underline underline-offset-4 transition hover:text-indigo-600"
         >
-          Create an account
+          Create one
         </Link>
       </p>
-
-      <div className="mt-4 border-t border-slate-100 pt-4 text-center">
-        <Link
-          href={ROUTES.shop}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition hover:text-indigo-600"
-        >
-          Browse product catalog without signing in
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
     </div>
   );
 }

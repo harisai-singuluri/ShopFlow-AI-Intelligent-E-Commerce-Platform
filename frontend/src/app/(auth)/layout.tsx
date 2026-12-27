@@ -1,101 +1,80 @@
-import { ShieldCheck, LockKeyhole, MapPin, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ShoppingBag } from "lucide-react";
 import type { ReactNode } from "react";
-
-const HIGHLIGHTS = [
-  {
-    icon: LockKeyhole,
-    title: "Private & Secure",
-    description:
-      "Your profile and saved addresses are protected by encrypted, owner-only access sessions.",
-  },
-  {
-    icon: MapPin,
-    title: "Effortless Address Book",
-    description:
-      "Save home, work, and billing locations and switch your default delivery address anytime.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Always Accurate Details",
-    description:
-      "Instant inline checks keep your contact info and postal details clean before you save.",
-  },
-] as const;
+import { ROUTES } from "@/lib/config";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-12">
-      {/* Editorial Brand Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:col-span-5 lg:flex xl:p-14">
-        <div className="bg-subtle-grid pointer-events-none absolute inset-0 opacity-60" />
-        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-sky-500/12 blur-3xl" />
+    <div className="grid min-h-screen bg-white lg:grid-cols-12">
+      {/* Left: Editorial product showcase */}
+      <div className="relative hidden overflow-hidden bg-neutral-100 lg:col-span-6 lg:block">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/products/desk-mat.jpg"
+          alt="Curated workspace essentials from ShopFlow"
+          className="h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-neutral-950/20 to-neutral-950/10" />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-600/30">
-            <ShoppingBag className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <p className="text-base font-semibold tracking-tight text-white">
-              ShopFlow
-            </p>
-            <p className="text-[11px] font-medium uppercase tracking-widest text-indigo-300">
-              Customer Account
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 my-12 space-y-8">
-          <div className="space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-indigo-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Everything for your account in one place
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-10">
+          <Link
+            href={ROUTES.shop}
+            className="inline-flex items-center gap-2.5 text-neutral-900 transition hover:opacity-80"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white">
+              <ShoppingBag className="h-4.5 w-4.5" />
             </span>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
-              Seamless account management, designed around you.
-            </h1>
-            <p className="max-w-md text-sm leading-relaxed text-slate-400">
-              Keep your profile up to date, organize every shipping and billing
-              address, and review your active sign-in session effortlessly.
-            </p>
-          </div>
+            <span className="text-base font-semibold tracking-tight">
+              ShopFlow
+            </span>
+          </Link>
 
-          <div className="space-y-3.5">
-            {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="flex items-start gap-3.5 rounded-xl border border-white/8 bg-white/4 p-4 backdrop-blur-sm"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300 ring-1 ring-inset ring-indigo-400/25">
-                  <Icon className="h-4.5 w-4.5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">{title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-                    {description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Link
+            href={ROUTES.shop}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-medium text-neutral-800 shadow-xs backdrop-blur-xs transition hover:bg-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to store
+          </Link>
         </div>
 
-        <p className="relative z-10 text-xs text-slate-500">
-          © {new Date().getFullYear()} ShopFlow. All rights reserved.
-        </p>
+        <div className="absolute inset-x-0 bottom-0 p-10 text-white">
+          <p className="max-w-md text-2xl font-semibold leading-snug tracking-tight">
+            Thoughtfully made essentials for your desk and daily carry.
+          </p>
+          <p className="mt-3 text-xs text-white/75">
+            © {new Date().getFullYear()} ShopFlow
+          </p>
+        </div>
       </div>
 
-      {/* Form Panel */}
-      <div className="flex flex-col items-center justify-center bg-slate-50 px-4 py-10 sm:px-8 lg:col-span-7">
-        <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <ShoppingBag className="h-4.5 w-4.5" />
-          </div>
-          <span className="text-base font-semibold tracking-tight text-slate-900">
-            ShopFlow
-          </span>
+      {/* Right: Clean white auth surface */}
+      <div className="flex min-h-screen flex-col justify-between bg-white px-6 py-8 sm:px-12 lg:col-span-6 lg:px-16">
+        <div className="flex items-center justify-between lg:hidden">
+          <Link href={ROUTES.shop} className="inline-flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-white">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-neutral-900">
+              ShopFlow
+            </span>
+          </Link>
+          <Link
+            href={ROUTES.shop}
+            className="text-xs font-medium text-neutral-600 hover:text-neutral-900"
+          >
+            Back to store
+          </Link>
         </div>
-        <div className="w-full max-w-md">{children}</div>
+
+        <div className="mx-auto my-auto w-full max-w-sm py-10">{children}</div>
+
+        <div className="flex items-center justify-between text-xs text-neutral-400">
+          <span>ShopFlow Account</span>
+          <Link href={ROUTES.shop} className="transition hover:text-neutral-700">
+            Browse catalog
+          </Link>
+        </div>
       </div>
     </div>
   );
