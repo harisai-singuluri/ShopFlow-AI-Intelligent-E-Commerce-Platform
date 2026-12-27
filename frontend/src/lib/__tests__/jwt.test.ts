@@ -16,6 +16,7 @@ describe("decodeJwtClaims", () => {
       iss: "shopflow",
       sub: "11111111-2222-3333-4444-555555555555",
       email: "priya@example.com",
+      role: "ROLE_CUSTOMER",
       iat: 1700000000,
       exp: 1700000900,
     });
@@ -23,6 +24,7 @@ describe("decodeJwtClaims", () => {
     expect(claims?.iss).toBe("shopflow");
     expect(claims?.sub).toBe("11111111-2222-3333-4444-555555555555");
     expect(claims?.email).toBe("priya@example.com");
+    expect(claims?.role).toBe("ROLE_CUSTOMER");
     expect(claims?.exp).toBe(1700000900);
   });
 
