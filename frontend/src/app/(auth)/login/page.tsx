@@ -61,7 +61,13 @@ export default function LoginPage() {
         if (Object.keys(err.fieldErrors).length > 0) {
           setFieldErrors(err.fieldErrors);
         }
-        setFormError(err.message);
+        if (err.code === "ACCOUNT_NOT_ACTIVE") {
+          setFormError(
+            "Your account is currently inactive or suspended. Please contact support to restore access.",
+          );
+        } else {
+          setFormError(err.message);
+        }
       } else {
         setFormError("Something went wrong while signing in. Please try again.");
       }
