@@ -1,0 +1,8 @@
+# Maven / Java build output
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local environment overrides & secrets
+.env
+*.local
