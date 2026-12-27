@@ -9,9 +9,7 @@ import type { ProductRequest } from "@/types/product";
 export type FieldErrors<T extends string = string> = Partial<Record<T, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/**
- * Exact regex from `CustomerRegistrationRequest` and `CustomerUpdateRequest`.
- */
+// Matches @Pattern on the backend Customer DTOs.
 const PHONE_PATTERN = /^$|^[+0-9\-\s()]{7,20}$/;
 
 export function validateLoginForm(

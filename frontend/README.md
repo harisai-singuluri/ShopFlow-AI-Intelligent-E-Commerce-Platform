@@ -75,7 +75,7 @@ frontend/
     │       └── security/page.tsx  # Active Session & Account Protection
     ├── components/
     │   ├── layout/              # AppShell, Sidebar, Topbar, AuthGuard
-    │   ├── ui/                  # Reusable Button, Input, Select, Badge, Card, Modal, ConfirmDialog, Skeleton, EmptyState, ToastProvider, ModeBanner
+    │   ├── ui/                  # Reusable Button, Input, Badge, Card, Modal, ConfirmDialog, Skeleton, EmptyState, ToastProvider, ModeBanner
     │   ├── dashboard/           # StatCard, ProfileSummaryCard, DefaultAddressCard, RecentAddressesTable
     │   ├── profile/             # ProfileEditForm
     │   └── addresses/           # AddressCard, AddressTable, AddressFormModal
