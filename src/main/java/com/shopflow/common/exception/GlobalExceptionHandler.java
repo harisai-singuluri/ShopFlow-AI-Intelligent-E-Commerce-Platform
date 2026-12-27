@@ -48,7 +48,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleCustomerAlreadyExists(CustomerAlreadyExistsException ex) {
         log.warn("Customer registration rejected because the email is already registered");
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error(ex.getMessage(), "CUSTOMER_ALREADY_EXISTS", null));
+                .body(ApiResponse.error("An account with these details already exists",
+                        "CUSTOMER_ALREADY_EXISTS", null));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
