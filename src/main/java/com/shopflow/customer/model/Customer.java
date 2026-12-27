@@ -42,6 +42,11 @@ public class Customer {
     @Column(name = "status", nullable = false, length = 20)
     private AccountStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 30)
+    @Builder.Default
+    private Role role = Role.ROLE_CUSTOMER;
+
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Address> addresses = new ArrayList<>();
@@ -57,6 +62,9 @@ public class Customer {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (this.status == null) {
             this.status = AccountStatus.ACTIVE;
+        }
+        if (this.role == null) {
+            this.role = Role.ROLE_CUSTOMER;
         }
         this.createdAt = now;
         this.updatedAt = now;
