@@ -309,8 +309,10 @@ flowchart TD
 com.shopflow/
 ├── ShopFlowApplication.java
 ├── common/                  # ApiResponse<T>, GlobalExceptionHandler, Constants
-├── config/                  # SecurityConfig, FlywayConfig, ActuatorConfig, RedisConfig
-├── customer/                # Customer entity, Repository, Service, Controller
+├── config/                  # SecurityConfig, JwtProperties
+├── auth/                    # AuthController, AuthService, LoginRequest, TokenResponse
+├── security/                # JwtTokenProvider, JwtTokenValidator, JwtAuthenticationFilter, Ownership
+├── customer/                # Customer, Address, Role, Repository, Service, Controller
 ├── product/                 # Product, Category, Repository, Service, Controller
 ├── inventory/               # Inventory entity, InventoryLockService, Repository
 ├── order/                   # Order, OrderItem, OrderStateMachine, Service, Controller
@@ -389,7 +391,7 @@ erDiagram
 * **Phase 1 – Foundation:** Spring Boot scaffold, PostgreSQL connectivity, Flyway migrations, health checks.
 * **Phase 2 – Product Catalogue:** Dynamic catalog CRUD, categories, pagination, validation.
 * **Phase 3 – Customer Management:** Customer profiles, addresses, BCrypt hashing.
-* **Phase 4 – Auth & Security:** Stateless JWT authentication, role guards (`ROLE_CUSTOMER`, `ROLE_ADMIN`).
+* **Phase 4 – Auth & Security (Complete):** Stateless JJWT authentication, `ROLE_CUSTOMER`/`ROLE_ADMIN` RBAC, `ResourceOwnershipService`, unified 401/403 JSON envelopes — see [`docs/phase-4-auth-and-security.md`](docs/phase-4-auth-and-security.md).
 * **Phase 5 – Inventory Management:** Concurrency control, `SELECT ... FOR UPDATE`, race condition testing.
 * **Phase 6 – Order Lifecycle:** Idempotent checkout, order state machine, stock reservation rollbacks.
 * **Phase 7 – Payment Integration:** Mock payment gateway, asynchronous webhook processing, replay defense.
@@ -597,14 +599,15 @@ Phase 11: AI Extension & Intelligence Layer
 
 ### Core Business APIs
 ```http
-POST   /api/v1/customers/register       # Public customer registration
-POST   /api/v1/auth/login               # Authenticate & retrieve a short-lived JWT
-GET    /api/v1/customers/{customerId}   # Owner only (Authorization: Bearer <token>)
-PUT    /api/v1/customers/{customerId}   # Owner only
-POST   /api/v1/customers/{customerId}/addresses # Owner only
-GET    /api/v1/customers/{customerId}/addresses # Owner only
-PUT    /api/v1/customers/{customerId}/addresses/{addressId} # Owner only
-DELETE /api/v1/customers/{customerId}/addresses/{addressId} # Owner only
+POST   /api/v1/customers/register       # Public customer registration (assigns ROLE_CUSTOMER)
+POST   /api/v1/auth/login               # Authenticate & retrieve a signed JWT
+GET    /api/v1/auth/me                  # Current authenticated principal (Bearer token)
+GET    /api/v1/customers/{customerId}   # Owner or ROLE_ADMIN (Authorization: Bearer <token>)
+PUT    /api/v1/customers/{customerId}   # Owner or ROLE_ADMIN
+POST   /api/v1/customers/{customerId}/addresses # Owner or ROLE_ADMIN
+GET    /api/v1/customers/{customerId}/addresses # Owner or ROLE_ADMIN
+PUT    /api/v1/customers/{customerId}/addresses/{addressId} # Owner or ROLE_ADMIN
+DELETE /api/v1/customers/{customerId}/addresses/{addressId} # Owner or ROLE_ADMIN
 GET    /api/v1/products                 # Paginated catalog search & filter
 GET    /api/v1/products/{id}            # Get product details by UUID
 POST   /api/v1/cart/items               # Add item to shopping cart
@@ -613,7 +616,7 @@ GET    /api/v1/orders/{id}              # Get order status & tracking info
 POST   /api/v1/payments/webhook         # Process payment provider webhook
 ```
 
-Customer registration and login are public. Customer profile and address operations require a valid Bearer token and are restricted to the customer UUID in the token subject. Product endpoints remain public. Account status cannot be changed through the customer self-service profile endpoint.
+Customer registration and login are public. `GET /api/v1/auth/me` requires a valid Bearer token. Customer profile and address operations require a valid Bearer token and enforce `ResourceOwnershipService` (token subject must match `{customerId}` unless the caller holds `ROLE_ADMIN`). Product endpoints remain public during Phase 4 until admin RBAC rollout. Account status cannot be changed through the customer self-service profile endpoint. See [`docs/phase-4-auth-and-security.md`](docs/phase-4-auth-and-security.md) for full details and error codes.
 
 ### Phase 11 AI & RAG APIs
 ```http
@@ -681,13 +684,14 @@ SPRING_AI_OPENAI_CHAT_MODEL=gpt-4o-mini
 SPRING_AI_OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 ```
 
-The API requires a Base64-encoded JWT signing key containing at least 32 random bytes. Generate it in the shell before starting the application or Docker Compose; keep it private and do not commit it:
+The API requires a JWT signing secret of at least 32 characters (`app.security.jwt.secret`). Generate it in the shell before starting the application or Docker Compose; keep it private and do not commit it:
 ```bash
+export JWT_ISSUER=shopflow
 export JWT_SECRET="$(openssl rand -base64 32)"
-export JWT_ACCESS_TOKEN_TTL=PT15M
+export JWT_EXPIRATION_SECONDS=3600
 docker compose up --build
 ```
-For local Maven runs, export the same variables before `./mvnw spring-boot:run`. The login response contains `accessToken`, `tokenType` (`Bearer`), and `expiresIn` seconds.
+For local Maven runs, export the same variables before `./mvnw spring-boot:run`. The login response contains `accessToken`, `tokenType` (`Bearer`), and `expiresInSeconds`.
 
 ### 2. Launch Database with pgvector via Docker Compose
 ```bash
@@ -705,8 +709,11 @@ Access the interactive API documentation at:
 
 ### 4. Run Automated Test Suite
 ```bash
-# Runs Unit Tests and Testcontainers Integration Tests
-./mvnw clean test
+# Runs Unit Tests (no Docker required)
+./mvnw test -B
+
+# Runs Unit Tests + Testcontainers Integration Tests (requires Docker)
+./mvnw verify -B
 ```
 
 ---
