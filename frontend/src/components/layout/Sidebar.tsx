@@ -79,7 +79,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
           onClick={onCloseMobile}
           className="flex items-center gap-2.5"
         >
-          <div className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-500/30">
+          <div className="flex h-8.5 w-8.5 items-center justify-center rounded-lg bg-white text-slate-950">
             <ShoppingBag className="h-4.5 w-4.5" />
           </div>
           <div>
@@ -116,9 +116,9 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   href={href}
                   onClick={onCloseMobile}
                   className={cn(
-                    "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150",
+                    "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-indigo-600/20 text-white ring-1 ring-inset ring-indigo-500/30"
+                      ? "bg-white/10 text-white"
                       : "text-slate-400 hover:bg-white/5 hover:text-slate-100",
                   )}
                 >
@@ -126,14 +126,11 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                     className={cn(
                       "h-4.5 w-4.5 shrink-0 transition-colors",
                       active
-                        ? "text-indigo-400"
+                        ? "text-white"
                         : "text-slate-500 group-hover:text-slate-300",
                     )}
                   />
                   <span>{label}</span>
-                  {active && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-400" />
-                  )}
                 </Link>
               );
             })}

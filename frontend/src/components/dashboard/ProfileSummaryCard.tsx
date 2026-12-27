@@ -40,7 +40,7 @@ export function ProfileSummaryCard({ customer }: { customer: Customer }) {
       />
       <CardBody className="flex flex-1 flex-col justify-between gap-5">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-lg font-bold text-white shadow-sm shadow-indigo-600/20">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-lg font-semibold text-white">
             {getInitials(customer.firstName, customer.lastName)}
           </div>
           <div className="min-w-0 flex-1">

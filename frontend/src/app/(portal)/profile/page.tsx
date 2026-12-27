@@ -66,7 +66,7 @@ export default function ProfilePage() {
         <div className="space-y-6 lg:col-span-4">
           <Card>
             <CardBody className="flex flex-col items-center text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-2xl font-bold text-white shadow-md shadow-indigo-600/20">
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-900 text-2xl font-semibold text-white">
                 {getInitials(customer.firstName, customer.lastName)}
               </div>
               <h3 className="mt-4 text-lg font-semibold text-slate-900">

@@ -108,18 +108,13 @@ export default function ShopPage() {
       )}
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Hero Merchandising Banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-10 text-white shadow-sm sm:px-10 sm:py-12">
-          <div className="bg-subtle-grid pointer-events-none absolute inset-0 opacity-45" />
-          <div className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-sky-500/15 blur-3xl" />
-
+        {/* Hero Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-neutral-950 px-6 py-10 text-white sm:px-10 sm:py-12">
           <div className="relative z-10 flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
             <div className="max-w-xl space-y-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/8 px-3 py-1 text-xs font-medium text-indigo-200">
-                <Sparkles className="h-3.5 w-3.5" />
-                Curated Workspace Essentials
-              </span>
+              <p className="text-xs font-medium uppercase tracking-widest text-neutral-400">
+                ShopFlow Essentials
+              </p>
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
                 Thoughtful gear for focused work and everyday life.
               </h1>

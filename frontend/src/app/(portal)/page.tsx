@@ -10,7 +10,6 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -82,43 +81,28 @@ export default function DashboardPage() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-slate-950 px-6 py-6 text-white shadow-sm sm:px-8 sm:py-7">
-        <div className="bg-subtle-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-indigo-600/25 blur-3xl" />
-
-        <div className="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-indigo-200">
-              <Sparkles className="h-3 w-3" />
-              Account Overview
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              Welcome back, {customer.firstName}
-            </h2>
-            <p className="max-w-xl text-sm text-slate-400">
-              Review your profile details, manage your shipping and billing
-              addresses, and keep track of your active sign-in session.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
-            <Link href={ROUTES.addresses}>
-              <Button size="md">
-                <Plus className="h-4 w-4" />
-                Manage Addresses
-              </Button>
-            </Link>
-            <Link href={ROUTES.profile}>
-              <Button
-                variant="outline"
-                size="md"
-                className="border-white/15 bg-white/5 text-white hover:border-white/25 hover:bg-white/10 hover:text-white"
-              >
-                Edit Profile
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
+      {/* Page Header */}
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Welcome back, {customer.firstName}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Manage your profile, delivery addresses, and product catalog.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
+          <Link href={ROUTES.profile}>
+            <Button variant="outline" size="md">
+              Edit Profile
+            </Button>
+          </Link>
+          <Link href={ROUTES.addresses}>
+            <Button variant="secondary" size="md">
+              <Plus className="h-4 w-4" />
+              Manage Addresses
+            </Button>
+          </Link>
         </div>
       </div>
 
