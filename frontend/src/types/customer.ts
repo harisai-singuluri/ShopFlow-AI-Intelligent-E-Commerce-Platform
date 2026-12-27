@@ -1,21 +1,9 @@
-/**
- * Mirrors `com.shopflow.customer.model.AccountStatus`.
- */
 export type AccountStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
-/**
- * Mirrors `com.shopflow.customer.model.Role`.
- */
 export type Role = "ROLE_CUSTOMER" | "ROLE_ADMIN";
 
-/**
- * Mirrors `com.shopflow.customer.model.AddressType`.
- */
 export type AddressType = "SHIPPING" | "BILLING";
 
-/**
- * Mirrors `com.shopflow.customer.dto.AddressResponse`.
- */
 export interface Address {
   id: string;
   addressType: AddressType;
@@ -30,9 +18,6 @@ export interface Address {
   updatedAt: string;
 }
 
-/**
- * Mirrors `com.shopflow.customer.dto.CustomerResponse`.
- */
 export interface Customer {
   id: string;
   email: string;
@@ -46,9 +31,6 @@ export interface Customer {
   updatedAt: string;
 }
 
-/**
- * Mirrors `com.shopflow.customer.dto.CustomerRegistrationRequest`.
- */
 export interface CustomerRegistrationRequest {
   email: string;
   password: string;
@@ -57,21 +39,13 @@ export interface CustomerRegistrationRequest {
   phoneNumber?: string;
 }
 
-/**
- * Mirrors `com.shopflow.customer.dto.CustomerUpdateRequest`.
- */
 export interface CustomerUpdateRequest {
   firstName: string;
   lastName: string;
   phoneNumber?: string;
 }
 
-/**
- * Mirrors `com.shopflow.customer.dto.AddressRequest`.
- * Note: On PUT, `streetLine1`, `city`, `state`, `postalCode`, and `country` are required.
- * Omitting or sending blank `streetLine2` clears it on the backend.
- * Omitting `addressType` or `isDefault` preserves their existing values on update.
- */
+// On PUT, omitting/blanking streetLine2 clears it; omitted addressType or isDefault preserves existing values.
 export interface AddressRequest {
   addressType?: AddressType;
   streetLine1: string;

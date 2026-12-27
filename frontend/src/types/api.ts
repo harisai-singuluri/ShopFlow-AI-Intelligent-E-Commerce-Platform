@@ -1,6 +1,3 @@
-/**
- * Mirrors `com.shopflow.common.dto.ApiResponse<T>` from the Spring Boot backend.
- */
 export interface ApiErrorDetails {
   code: string;
   details?: Record<string, string> | string | null;
@@ -14,18 +11,11 @@ export interface ApiResponse<T> {
   timestamp: string;
 }
 
-/**
- * Response shape returned by Spring Boot Actuator `GET /actuator/health`.
- */
 export interface ActuatorHealthResponse {
   status: "UP" | "DOWN" | "OUT_OF_SERVICE" | "UNKNOWN";
   components?: Record<string, { status: string }>;
 }
 
-/**
- * Normalized client-side error carrying HTTP status, backend error code,
- * and optional field-level validation errors from `MethodArgumentNotValidException`.
- */
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
