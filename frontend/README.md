@@ -8,10 +8,15 @@ The existing Java Spring Boot backend (`src/`, `pom.xml`, Flyway migrations, Doc
 
 ## 1. Backend Scope & Contract (Source of Truth)
 
-This frontend integrates exclusively with the implemented Customer Management and Auth REST endpoints:
+This frontend integrates with the implemented **Product**, **Customer Management**, and **Auth** REST endpoints:
 
 | Method | Endpoint | Auth | Purpose |
 | --- | --- | --- | --- |
+| `GET` | `/api/v1/products` | Public | Paginated product catalog (`page`, `size`, `sort`) |
+| `GET` | `/api/v1/products/{id}` | Public | Fetch single product details |
+| `POST` | `/api/v1/products` | Public* | Create a new catalog product |
+| `PUT` | `/api/v1/products/{id}` | Public* | Update SKU, name, description, price, or stock |
+| `DELETE` | `/api/v1/products/{id}` | Public* | Delete a product |
 | `POST` | `/api/v1/customers/register` | Public | Register a new customer account (`ROLE_CUSTOMER`) |
 | `POST` | `/api/v1/auth/login` | Public | Authenticate credentials & receive `TokenResponse` (`expiresInSeconds`) |
 | `GET` | `/api/v1/auth/me` | Bearer JWT | Return current authenticated user (`customerId`, `email`, `role`) |
@@ -58,9 +63,13 @@ frontend/
     │   │   ├── layout.tsx
     │   │   ├── login/page.tsx
     │   │   └── register/page.tsx
+    │   ├── shop/                # Public storefront & product detail
+    │   │   ├── page.tsx
+    │   │   └── [id]/page.tsx
     │   └── (portal)/            # Protected authenticated route group
     │       ├── layout.tsx       # AuthGuard + AppShell
     │       ├── page.tsx         # Dashboard Overview
+    │       ├── products/page.tsx # Inventory & Product Catalog CRUD
     │       ├── profile/page.tsx # Customer Profile & Edit Form
     │       ├── addresses/page.tsx # Address Book CRUD (Grid + Table + Pagination)
     │       └── security/page.tsx  # Active Session & Account Protection
