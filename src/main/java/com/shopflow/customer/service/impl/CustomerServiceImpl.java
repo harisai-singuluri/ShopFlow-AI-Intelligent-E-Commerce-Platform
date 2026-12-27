@@ -11,6 +11,7 @@ import com.shopflow.customer.model.AccountStatus;
 import com.shopflow.customer.model.Address;
 import com.shopflow.customer.model.AddressType;
 import com.shopflow.customer.model.Customer;
+import com.shopflow.customer.model.Role;
 import com.shopflow.customer.repository.AddressRepository;
 import com.shopflow.customer.repository.CustomerRepository;
 import com.shopflow.customer.service.CustomerService;
@@ -56,6 +57,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .lastName(request.getLastName().trim())
                 .phoneNumber(normalizeOptional(request.getPhoneNumber()))
                 .status(AccountStatus.ACTIVE)
+                .role(Role.ROLE_CUSTOMER)
                 .build();
 
         Customer saved;
@@ -231,6 +233,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .lastName(customer.getLastName())
                 .phoneNumber(customer.getPhoneNumber())
                 .status(customer.getStatus())
+                .role(customer.getRole())
                 .addresses(addressResponses)
                 .createdAt(customer.getCreatedAt())
                 .updatedAt(customer.getUpdatedAt())
